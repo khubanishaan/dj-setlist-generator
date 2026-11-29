@@ -1,12 +1,44 @@
-import java.util.ArrayList;
-import java.util.Scanner;
-
 void main() {
     Scanner scanner = new Scanner(System.in);
     ArrayList<Song> songs = new ArrayList<>();
 
-    IO.println("===== DJ SETLIST GENERATOR =====");
+    boolean running = true;
 
+    while (running) {
+        IO.println("\n===== DJ SETLIST GENERATOR =====");
+        IO.println("1. Add Song");
+        IO.println("2. View Songs");
+        IO.println("3. Generate Setlist");
+        IO.println("4. Exit");
+
+        IO.print("Enter your choice: ");
+        String choice = scanner.nextLine().trim();
+
+        switch (choice) {
+            case "1":
+                addSong(scanner, songs);
+                break;
+
+            case "2":
+                viewSongs(songs);
+                break;
+
+            case "3":
+                IO.println("Generate Setlist selected.");
+                break;
+
+            case "4":
+                IO.println("Goodbye!");
+                running = false;
+                break;
+
+            default:
+                IO.println("Invalid choice. Please try again.");
+        }
+    }
+}
+
+void addSong(Scanner scanner, ArrayList<Song> songs) {
     String title;
 
     do {
@@ -62,4 +94,22 @@ void main() {
 
     IO.println("Song added successfully!");
     IO.println("Total songs: " + songs.size());
+}
+
+void viewSongs(ArrayList<Song> songs) {
+    if (songs.isEmpty()) {
+        IO.println("No songs added yet.");
+        return;
+    }
+
+    IO.println("\n===== YOUR SONG COLLECTION =====");
+
+    for (int i = 0; i < songs.size(); i++) {
+        Song song = songs.get(i);
+
+        IO.println((i + 1) + ". " + song.getTitle()
+                + " | " + song.getArtist()
+                + " | " + song.getBpm() + " BPM"
+                + " | " + song.getGenre());
+    }
 }
