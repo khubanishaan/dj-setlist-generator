@@ -132,6 +132,7 @@ void displaySongs(ArrayList<Song> songs) {
     }
 }
 
+
 void generateAndDisplaySetlist(ArrayList<Song> songs, Scanner scanner) {
     if (songs.isEmpty()) {
         IO.println("No songs available. Please add songs first.");
@@ -158,22 +159,47 @@ void generateAndDisplaySetlist(ArrayList<Song> songs, Scanner scanner) {
             && !answer.equalsIgnoreCase("N"));
 
     if (answer.equalsIgnoreCase("Y")) {
+
+        // Allow users to choose between TXT and CSV export.
+        String format;
+
+        do {
+            IO.println("\nChoose export format:");
+            IO.println("1. TXT");
+            IO.println("2. CSV");
+            IO.print("Enter your choice: ");
+
+            format = scanner.nextLine().trim();
+
+            if (!format.equals("1") && !format.equals("2")) {
+                IO.println("Invalid choice. Please enter 1 or 2.");
+            }
+
+        } while (!format.equals("1") && !format.equals("2"));
+
         String filename;
 
         // Restrict filenames to avoid invalid paths or directory traversal.
         do {
-            IO.print("Enter a filename (without .txt): ");
+            IO.print("Enter a filename (without extension): ");
             filename = scanner.nextLine().trim();
 
             if (!filename.matches("[A-Za-z0-9][A-Za-z0-9 _-]*")) {
                 IO.println("Invalid filename. Use letters, numbers, spaces, underscores, or hyphens.");
             }
+
         } while (!filename.matches("[A-Za-z0-9][A-Za-z0-9 _-]*"));
 
-        saveSetlist(setlist, filename);
+        // Save using the format selected by the user.
+        if (format.equals("1")) {
+            saveSetlist(setlist, filename);
+        } else {
+            saveSetlistCSV(setlist, filename);
+        }
     }
 }
 
+// Save the generated setlist as a readable TXT file.
 void saveSetlist(ArrayList<Song> setlist, String filename) {
     Path folder = Path.of("setlists");
     Path file = folder.resolve(filename + ".txt");
@@ -206,3 +232,47 @@ void saveSetlist(ArrayList<Song> setlist, String filename) {
         IO.println("Error saving setlist: " + e.getMessage());
     }
 }
+
+// Save the generated setlist as CSV for use in spreadsheet applications.
+void saveSetlistCSV(ArrayList<Song> setlist, String filename) {
+    Path folder = Path.of("setlists");
+    Path file = folder.resolve(filename + ".csv");
+
+    try {
+        // Keep CSV exports in the same folder as TXT exports.
+        Files.createDirectories(folder);
+
+        // CREATE_NEW prevents accidentally overwriting an existing CSV file.
+        try (BufferedWriter writer = Files.newBufferedWriter(
+                file, StandardOpenOption.CREATE_NEW)) {
+
+            // Column names for spreadsheet applications.
+            writer.write("Number,Title,Artist,BPM,Genre\n");
+
+            for (int i = 0; i < setlist.size(); i++) {
+                Song song = setlist.get(i);
+
+                writer.write((i + 1) + ","
+                        + escapeCSV(song.getTitle()) + ","
+                        + escapeCSV(song.getArtist()) + ","
+                        + song.getBpm() + ","
+                        + escapeCSV(song.getGenre()) + "\n");
+            }
+        }
+
+        IO.println("Setlist saved successfully to " + file + "!");
+
+    } catch (FileAlreadyExistsException e) {
+        IO.println("A setlist with this filename already exists. Please choose another name.");
+    } catch (IOException e) {
+        IO.println("Error saving CSV setlist: " + e.getMessage());
+    }
+}
+
+// Double internal quotation marks and wrap text in quotes.
+// This prevents commas and quotation marks in song names from
+// creating extra CSV columns.
+String escapeCSV(String value) {
+    return "\"" + value.replace("\"", "\"\"") + "\"";
+}
+

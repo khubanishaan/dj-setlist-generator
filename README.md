@@ -1,4 +1,3 @@
-
 # DJ Setlist Generator
 
 A Java-based command-line application that helps DJs organize songs into a recommended setlist based on BPM and genre compatibility.
@@ -11,7 +10,7 @@ As someone interested in DJing and music, I find that organizing songs into a se
 
 The goal of this project is to develop a tool that automatically arranges songs into a recommended playing order based on BPM differences and genre similarity, making DJ setlist planning easier.
 
-## MVP Features
+## Features
 
 - Manually enter songs with their title, artist, BPM, and genre.
 - Validate song information to prevent empty fields and invalid BPM values.
@@ -19,9 +18,11 @@ The goal of this project is to develop a tool that automatically arranges songs 
 - View the current song collection.
 - Generate a setlist using a BPM and genre compatibility algorithm.
 - Display the generated setlist in the terminal.
-- Optionally save the generated setlist as a TXT file with a custom filename.
+- Export the generated setlist as a TXT or CSV file with a custom filename.
+- Open CSV exports in spreadsheet applications such as Excel or Google Sheets.
 - Automatically organize exported files in a `setlists/` folder.
 - Prevent existing setlist files from being accidentally overwritten.
+- Handle commas and quotation marks within CSV text fields.
 
 ## How It Works
 
@@ -29,7 +30,7 @@ When the program starts, the user begins with an empty song collection.
 
 The user can add songs through a command-line menu, view their song collection, and generate a recommended setlist. The program calculates compatibility based on BPM differences and genre similarity, then arranges the songs in a recommended order.
 
-After generating the setlist, the user can view it in the terminal and optionally save it as a TXT file.
+After generating a setlist, the user can view it in the terminal and optionally export it as a TXT or CSV file.
 
 Songs are temporarily stored during the current program session and are not automatically loaded when the program restarts.
 
@@ -60,18 +61,18 @@ Because this is a greedy algorithm, it chooses the best immediate transition rat
 
 ### System Flowchart
 
-The following diagram illustrates the application's workflow.
+The following diagram illustrates the project's system workflow.
 
 ![DJ Setlist Generator System Flowchart](docs/system-flowchart.png)
 
-The implementation was refined during development. The current MVP stores songs temporarily in memory and exports generated setlists to TXT files.
+The implementation was refined during development. The current application stores songs temporarily in memory and exports generated setlists to TXT or CSV files.
 
 ## Tech Stack
 
 - **Language:** Java 26
 - **Libraries:** Java standard library, including Scanner, ArrayList, BufferedWriter, and java.nio.file utilities
 - **Algorithm:** Greedy selection based on BPM differences and genre compatibility
-- **Data Storage:** ArrayList for temporary song storage and TXT files for exported setlists
+- **Data Storage:** ArrayList for temporary song storage and TXT or CSV files for exported setlists
 - **User Interface:** Command-line interface (CLI)
 - **Development Tools:** IntelliJ IDEA, Git, and GitHub
 - **External APIs:** None
@@ -174,21 +175,39 @@ After entering the songs, the user selects option `3`.
 
 The program begins with the lowest-BPM song and chooses each following song using its transition cost.
 
-### Saving a Setlist
+### Exporting a Setlist
 
 After generating a setlist, the program asks whether the user wants to save it.
 
 ```text
 Would you like to save this setlist? (Y/N): Y
-Enter a filename (without .txt): party
-Setlist saved successfully to setlists/party.txt!
+
+Choose export format:
+1. TXT
+2. CSV
+Enter your choice: 2
+
+Enter a filename (without extension): party
+Setlist saved successfully to setlists/party.csv!
 ```
 
-The program automatically creates the `setlists/` folder if it does not already exist.
+Selecting option `1` exports the setlist as a TXT file, while option `2` exports it as a CSV file.
 
-Generated TXT files are excluded from Git version control.
+Both formats are saved inside the `setlists/` folder, which is created automatically if it does not already exist.
 
-If a file with the chosen name already exists, the program prevents it from being overwritten.
+Generated files are excluded from Git version control. If a file with the chosen name and extension already exists, the program prevents it from being overwritten.
+
+### Example CSV Output
+
+```csv
+Number,Title,Artist,BPM,Genre
+1,"Song A","Artist A",120,"House"
+2,"Song C","Artist C",123,"House"
+3,"Song B","Artist B",128,"EDM"
+4,"Song D","Artist D",130,"EDM"
+```
+
+CSV export uses quotation marks around text fields and escapes internal quotation marks so song titles or artist names containing commas can be read correctly by spreadsheet applications.
 
 ## Project Structure
 
@@ -211,7 +230,7 @@ The `out/` and `setlists/` folders are generated locally when compiling the prog
 
 ### Source Files
 
-- **Main.java:** Handles the menu, song input, validation, setlist display, and TXT export.
+- **Main.java:** Handles the menu, song input, validation, setlist display, and TXT/CSV export.
 - **Song.java:** Represents each song using its title, artist, BPM, and genre.
 - **SetlistGenerator.java:** Calculates transition costs and generates the recommended song order.
 
@@ -244,10 +263,12 @@ These tests were successfully executed during MVP development.
 - [x] Add filename validation and prevent accidental overwriting.
 - [x] Organize and clean up the Java code.
 - [x] Test the program from IntelliJ and Terminal.
+- [x] Verify the MVP using a fresh GitHub clone.
 
-### Planned Additional Feature
+### Additional Feature
 
-- [ ] Export generated setlists as CSV files.
+- [x] Implement CSV setlist export.
+- [x] Add CSV formatting with headers and escaped text fields.
 
 ### Future Improvements
 
@@ -273,7 +294,9 @@ The video walkthrough will be linked here after recording.
 
 The core MVP has been implemented and tested successfully.
 
-The next development step is CSV export as an additional feature. Other potential enhancements are listed under Future Improvements.
+CSV export has also been implemented as an additional feature. Both TXT and CSV exports have been tested.
+
+Potential future enhancements are listed under Future Improvements.
 
 ## Author
 
