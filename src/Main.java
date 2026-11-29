@@ -24,7 +24,7 @@ void main() {
                 break;
 
             case "3":
-                generateAndDisplaySetlist(songs);
+                generateAndDisplaySetlist(songs, scanner);
                 break;
 
             case "4":
@@ -114,7 +114,7 @@ void viewSongs(ArrayList<Song> songs) {
     }
 }
 
-void generateAndDisplaySetlist(ArrayList<Song> songs) {
+void generateAndDisplaySetlist(ArrayList<Song> songs, Scanner scanner) {
     if (songs.isEmpty()) {
         IO.println("No songs available. Please add songs first.");
         return;
@@ -131,5 +131,44 @@ void generateAndDisplaySetlist(ArrayList<Song> songs) {
                 + " | " + song.getArtist()
                 + " | " + song.getBpm() + " BPM"
                 + " | " + song.getGenre());
+    }
+
+    IO.print("\nWould you like to save this setlist? (Y/N): ");
+    String answer = scanner.nextLine().trim();
+
+    if (answer.equalsIgnoreCase("Y")) {
+        String filename;
+
+        do {
+            IO.print("Enter a filename (without .txt): ");
+            filename = scanner.nextLine().trim();
+
+            if (filename.isEmpty()) {
+                IO.println("Filename cannot be empty. Please try again.");
+            }
+        } while (filename.isEmpty());
+
+        saveSetlist(setlist, filename);
+    }
+}
+
+void saveSetlist(ArrayList<Song> setlist, String filename) {
+    try (FileWriter writer = new FileWriter(filename + ".txt")) {
+
+        writer.write("===== DJ SETLIST =====\n\n");
+
+        for (int i = 0; i < setlist.size(); i++) {
+            Song song = setlist.get(i);
+
+            writer.write((i + 1) + ". " + song.getTitle()
+                    + " | " + song.getArtist()
+                    + " | " + song.getBpm() + " BPM"
+                    + " | " + song.getGenre() + "\n");
+        }
+
+        IO.println("Setlist saved successfully to " + filename + ".txt!");
+
+    } catch (IOException e) {
+        IO.println("Error saving setlist: " + e.getMessage());
     }
 }
