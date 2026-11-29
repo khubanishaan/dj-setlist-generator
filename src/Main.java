@@ -24,7 +24,7 @@ void main() {
                 break;
 
             case "3":
-                IO.println("Generate Setlist selected.");
+                generateAndDisplaySetlist(songs);
                 break;
 
             case "4":
@@ -106,6 +106,26 @@ void viewSongs(ArrayList<Song> songs) {
 
     for (int i = 0; i < songs.size(); i++) {
         Song song = songs.get(i);
+
+        IO.println((i + 1) + ". " + song.getTitle()
+                + " | " + song.getArtist()
+                + " | " + song.getBpm() + " BPM"
+                + " | " + song.getGenre());
+    }
+}
+
+void generateAndDisplaySetlist(ArrayList<Song> songs) {
+    if (songs.isEmpty()) {
+        IO.println("No songs available. Please add songs first.");
+        return;
+    }
+
+    ArrayList<Song> setlist = SetlistGenerator.generateSetlist(songs);
+
+    IO.println("\n===== GENERATED DJ SETLIST =====");
+
+    for (int i = 0; i < setlist.size(); i++) {
+        Song song = setlist.get(i);
 
         IO.println((i + 1) + ". " + song.getTitle()
                 + " | " + song.getArtist()
