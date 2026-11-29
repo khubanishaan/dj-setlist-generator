@@ -26,3 +26,6 @@ replay_pid*
 
 # Generated DJ setlist files
 *-setlist.txt
+
+# Generated DJ setlists
+setlists/

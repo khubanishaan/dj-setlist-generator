@@ -1,6 +1,7 @@
+
 # DJ Setlist Generator
 
-A Java-based command-line application that helps DJs organize songs into one continuous setlist based on BPM and genre compatibility.
+A Java-based command-line application that helps DJs organize songs into a recommended setlist based on BPM and genre compatibility.
 
 ## The Problem
 
@@ -13,41 +14,269 @@ The goal of this project is to develop a tool that automatically arranges songs 
 ## MVP Features
 
 - Manually enter songs with their title, artist, BPM, and genre.
+- Validate song information to prevent empty fields and invalid BPM values.
 - Store entered songs in an ArrayList during the current session.
-- Generate one continuous setlist using a BPM and genre compatibility algorithm.
+- View the current song collection.
+- Generate a setlist using a BPM and genre compatibility algorithm.
 - Display the generated setlist in the terminal.
-- Save the generated setlist to a text file.
+- Optionally save the generated setlist as a TXT file with a custom filename.
+- Automatically organize exported files in a `setlists/` folder.
+- Prevent existing setlist files from being accidentally overwritten.
 
 ## How It Works
 
-When the program starts, the user begins with an empty song collection. They can add songs through a command-line menu and generate a setlist once songs have been entered. The program calculates compatibility based on BPM differences and genres, then arranges the songs into a recommended order. The user can save the resulting setlist as a text file.
+When the program starts, the user begins with an empty song collection.
+
+The user can add songs through a command-line menu, view their song collection, and generate a recommended setlist. The program calculates compatibility based on BPM differences and genre similarity, then arranges the songs in a recommended order.
+
+After generating the setlist, the user can view it in the terminal and optionally save it as a TXT file.
+
+Songs are temporarily stored during the current program session and are not automatically loaded when the program restarts.
+
+### Setlist Generation Algorithm
+
+The application uses a greedy algorithm to recommend song transitions.
+
+Each transition is assigned a cost using the following formula:
+
+**Transition Cost = |BPM1 - BPM2| + Genre Penalty**
+
+- Same genre: penalty of 0
+- Different genre: penalty of 10
+- Lower transition cost indicates a more compatible transition according to the program's scoring system.
+
+The algorithm follows these steps:
+
+1. Create a copy of the original song collection.
+2. Select the song with the lowest BPM as the starting song.
+3. Calculate the transition cost between the current song and every remaining song.
+4. Choose the remaining song with the lowest transition cost.
+5. Add that song to the setlist and remove it from the remaining collection.
+6. Repeat until every song has been included.
+
+The genre penalty of 10 is an initial design choice that balances BPM similarity with genre consistency.
+
+Because this is a greedy algorithm, it chooses the best immediate transition rather than evaluating every possible ordering. Therefore, it does not guarantee the globally optimal setlist.
+
+### System Flowchart
+
+The following diagram illustrates the application's workflow.
+
+![DJ Setlist Generator System Flowchart](docs/system-flowchart.png)
+
+The implementation was refined during development. The current MVP stores songs temporarily in memory and exports generated setlists to TXT files.
 
 ## Tech Stack
 
-- **Language:** Java
-- **Libraries:** Java standard library, including Scanner, ArrayList, Comparator, FileWriter, and BufferedWriter
-- **Data Storage:** ArrayList for temporary song storage and a .txt file for exported setlists
+- **Language:** Java 26
+- **Libraries:** Java standard library, including Scanner, ArrayList, BufferedWriter, and java.nio.file utilities
+- **Algorithm:** Greedy selection based on BPM differences and genre compatibility
+- **Data Storage:** ArrayList for temporary song storage and TXT files for exported setlists
 - **User Interface:** Command-line interface (CLI)
 - **Development Tools:** IntelliJ IDEA, Git, and GitHub
 - **External APIs:** None
 
-## Future Plans
+## Installation and Setup
 
-- Import song collections from CSV files.
-- Add musical key and energy levels to improve transition recommendations.
-- Export generated setlists as CSV files.
-- Allow users to manually rearrange generated setlists.
-- Develop a web interface using Java, Spring Boot, HTML, and CSS.
+### Requirements
+
+To run this project, install:
+
+- Java Development Kit (JDK) 26
+- Git (to clone the repository)
+
+IntelliJ IDEA is optional.
+
+### Step 1: Clone the Repository
+
+Open Terminal and run:
+
+```bash
+git clone https://github.com/khubanishaan/dj-setlist-generator.git
+cd dj-setlist-generator
+```
+
+### Step 2: Verify Java Installation
+
+```bash
+java -version
+javac -version
+```
+
+Both commands should report Java 26.
+
+### Step 3: Compile the Application
+
+Run these commands from the project root directory:
+
+```bash
+mkdir -p out/terminal-test
+javac -d out/terminal-test src/Main.java src/Song.java src/SetlistGenerator.java
+```
+
+### Step 4: Run the Application
+
+```bash
+java -cp out/terminal-test Main
+```
+
+The application should display the main menu.
+
+## Example Usage
+
+### Main Menu
+
+```text
+===== DJ SETLIST GENERATOR =====
+1. Add Song
+2. View Songs
+3. Generate Setlist
+4. Exit
+Enter your choice:
+```
+
+### Example Input
+
+The user can select option `1` to add songs.
+
+```text
+Enter your choice: 1
+Enter song title: Song A
+Enter artist: Artist A
+Enter BPM: 120
+Enter genre: House
+Song added successfully!
+Total songs: 1
+```
+
+The user can repeat this process to add more songs.
+
+Example song collection:
+
+| Title | Artist | BPM | Genre |
+|---|---|---|---|
+| Song A | Artist A | 120 | House |
+| Song B | Artist B | 128 | EDM |
+| Song C | Artist C | 123 | House |
+| Song D | Artist D | 130 | EDM |
+
+### Example Generated Setlist
+
+After entering the songs, the user selects option `3`.
+
+```text
+===== GENERATED DJ SETLIST =====
+1. Song A | Artist A | 120 BPM | House
+2. Song C | Artist C | 123 BPM | House
+3. Song B | Artist B | 128 BPM | EDM
+4. Song D | Artist D | 130 BPM | EDM
+```
+
+The program begins with the lowest-BPM song and chooses each following song using its transition cost.
+
+### Saving a Setlist
+
+After generating a setlist, the program asks whether the user wants to save it.
+
+```text
+Would you like to save this setlist? (Y/N): Y
+Enter a filename (without .txt): party
+Setlist saved successfully to setlists/party.txt!
+```
+
+The program automatically creates the `setlists/` folder if it does not already exist.
+
+Generated TXT files are excluded from Git version control.
+
+If a file with the chosen name already exists, the program prevents it from being overwritten.
+
+## Project Structure
+
+```text
+dj-setlist-generator/
+├── docs/
+│   ├── eisenhower-matrix.pdf
+│   └── system-flowchart.png
+├── src/
+│   ├── Main.java
+│   ├── Song.java
+│   └── SetlistGenerator.java
+├── tests/
+│   └── AlgorithmTest.java
+├── .gitignore
+└── README.md
+```
+
+The `out/` and `setlists/` folders are generated locally when compiling the program or saving setlists.
+
+### Source Files
+
+- **Main.java:** Handles the menu, song input, validation, setlist display, and TXT export.
+- **Song.java:** Represents each song using its title, artist, BPM, and genre.
+- **SetlistGenerator.java:** Calculates transition costs and generates the recommended song order.
+
+### Algorithm Testing
+
+`AlgorithmTest.java` contains tests used to check the setlist-generation algorithm during development.
+
+To compile and run it from Terminal:
+
+```bash
+mkdir -p out/terminal-test
+javac -d out/terminal-test src/Song.java src/SetlistGenerator.java tests/AlgorithmTest.java
+java -cp out/terminal-test AlgorithmTest
+```
+
+These tests were successfully executed during MVP development.
+
+## Project Roadmap
+
+### Completed MVP
+
+- [x] Set up the Java project and GitHub repository.
+- [x] Create the Song class.
+- [x] Implement manual song entry and validation.
+- [x] Create the command-line menu.
+- [x] Develop the BPM and genre compatibility algorithm.
+- [x] Test the algorithm with different song combinations.
+- [x] Generate and display recommended setlists.
+- [x] Implement optional TXT export.
+- [x] Add filename validation and prevent accidental overwriting.
+- [x] Organize and clean up the Java code.
+- [x] Test the program from IntelliJ and Terminal.
+
+### Planned Additional Feature
+
+- [ ] Export generated setlists as CSV files.
+
+### Future Improvements
+
+- [ ] Detect large BPM gaps and recommend bridging songs.
+- [ ] Allow users to insert bridging songs into generated setlists.
+- [ ] Import song collections from CSV files.
+- [ ] Add musical key and energy levels to improve recommendations.
+- [ ] Allow users to manually rearrange generated setlists.
+- [ ] Develop a web interface using Java, Spring Boot, HTML, and CSS.
 
 ## Project Documentation
 
 - [Eisenhower Matrix](docs/eisenhower-matrix.pdf)
 - [System Flowchart](docs/system-flowchart.png)
 
+These documents describe the original project planning and development priorities.
+
+## Demo
+
+The video walkthrough will be linked here after recording.
+
 ## Development Status
 
-Planning stage. Implementation will follow the chunked milestones outlined in HW9.
+The core MVP has been implemented and tested successfully.
+
+The next development step is CSV export as an additional feature. Other potential enhancements are listed under Future Improvements.
 
 ## Author
 
-Purdue University CS 193 Final Project - SHAAN KHUBANI.
+**Shaan Khubani**
+
+Purdue University — CS 193 Final Project

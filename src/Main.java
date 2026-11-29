@@ -1,7 +1,18 @@
+import java.util.ArrayList;
+import java.util.Scanner;
+import java.io.BufferedWriter;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.FileAlreadyExistsException;
+import java.nio.file.StandardOpenOption;
+
 void main() {
     Scanner scanner = new Scanner(System.in);
     ArrayList<Song> songs = new ArrayList<>();
 
+    // The collection starts empty each time the program runs.
+    // Songs are shared between menu methods during the current session.
     boolean running = true;
 
     while (running) {
@@ -63,6 +74,8 @@ void addSong(Scanner scanner, ArrayList<Song> songs) {
 
     int bpm = 0;
 
+    // Keep asking until the BPM is a valid positive whole number.
+    // Using try/catch prevents invalid text from crashing the program.
     while (bpm <= 0) {
         IO.print("Enter BPM: ");
         String input = scanner.nextLine().trim();
@@ -103,7 +116,12 @@ void viewSongs(ArrayList<Song> songs) {
     }
 
     IO.println("\n===== YOUR SONG COLLECTION =====");
+    displaySongs(songs);
+}
 
+// Reuse the same formatting for the original collection
+// and the generated setlist to avoid duplicated display logic.
+void displaySongs(ArrayList<Song> songs) {
     for (int i = 0; i < songs.size(); i++) {
         Song song = songs.get(i);
 
@@ -123,51 +141,67 @@ void generateAndDisplaySetlist(ArrayList<Song> songs, Scanner scanner) {
     ArrayList<Song> setlist = SetlistGenerator.generateSetlist(songs);
 
     IO.println("\n===== GENERATED DJ SETLIST =====");
+    displaySongs(setlist);
 
-    for (int i = 0; i < setlist.size(); i++) {
-        Song song = setlist.get(i);
+    // Saving is optional so the user can preview the setlist first.
+    String answer;
 
-        IO.println((i + 1) + ". " + song.getTitle()
-                + " | " + song.getArtist()
-                + " | " + song.getBpm() + " BPM"
-                + " | " + song.getGenre());
-    }
+    do {
+        IO.print("\nWould you like to save this setlist? (Y/N): ");
+        answer = scanner.nextLine().trim();
 
-    IO.print("\nWould you like to save this setlist? (Y/N): ");
-    String answer = scanner.nextLine().trim();
+        if (!answer.equalsIgnoreCase("Y")
+                && !answer.equalsIgnoreCase("N")) {
+            IO.println("Please enter Y or N.");
+        }
+    } while (!answer.equalsIgnoreCase("Y")
+            && !answer.equalsIgnoreCase("N"));
 
     if (answer.equalsIgnoreCase("Y")) {
         String filename;
 
+        // Restrict filenames to avoid invalid paths or directory traversal.
         do {
             IO.print("Enter a filename (without .txt): ");
             filename = scanner.nextLine().trim();
 
-            if (filename.isEmpty()) {
-                IO.println("Filename cannot be empty. Please try again.");
+            if (!filename.matches("[A-Za-z0-9][A-Za-z0-9 _-]*")) {
+                IO.println("Invalid filename. Use letters, numbers, spaces, underscores, or hyphens.");
             }
-        } while (filename.isEmpty());
+        } while (!filename.matches("[A-Za-z0-9][A-Za-z0-9 _-]*"));
 
         saveSetlist(setlist, filename);
     }
 }
 
 void saveSetlist(ArrayList<Song> setlist, String filename) {
-    try (FileWriter writer = new FileWriter(filename + ".txt")) {
+    Path folder = Path.of("setlists");
+    Path file = folder.resolve(filename + ".txt");
 
-        writer.write("===== DJ SETLIST =====\n\n");
+    try {
+        // Store generated files separately from the Java source code.
+        Files.createDirectories(folder);
 
-        for (int i = 0; i < setlist.size(); i++) {
-            Song song = setlist.get(i);
+        // CREATE_NEW prevents an existing setlist from being overwritten.
+        try (BufferedWriter writer = Files.newBufferedWriter(
+                file, StandardOpenOption.CREATE_NEW)) {
 
-            writer.write((i + 1) + ". " + song.getTitle()
-                    + " | " + song.getArtist()
-                    + " | " + song.getBpm() + " BPM"
-                    + " | " + song.getGenre() + "\n");
+            writer.write("===== DJ SETLIST =====\n\n");
+
+            for (int i = 0; i < setlist.size(); i++) {
+                Song song = setlist.get(i);
+
+                writer.write((i + 1) + ". " + song.getTitle()
+                        + " | " + song.getArtist()
+                        + " | " + song.getBpm() + " BPM"
+                        + " | " + song.getGenre() + "\n");
+            }
         }
 
-        IO.println("Setlist saved successfully to " + filename + ".txt!");
+        IO.println("Setlist saved successfully to " + file + "!");
 
+    } catch (FileAlreadyExistsException e) {
+        IO.println("A setlist with this filename already exists. Please choose another name.");
     } catch (IOException e) {
         IO.println("Error saving setlist: " + e.getMessage());
     }

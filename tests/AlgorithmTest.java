@@ -1,3 +1,14 @@
+/*
+ * AlgorithmTest.java
+ *
+ * This file was created to test the DJ setlist generation algorithm,
+ * including BPM differences, genre penalties, and song ordering.
+ *
+ * The tests ran successfully when this file was inside the src folder.
+ * It was later moved to the tests folder to keep testing code
+ * separate from the main application.
+ */
+
 import java.util.ArrayList;
 
 void main() {
