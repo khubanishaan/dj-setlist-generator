@@ -288,7 +288,7 @@ These documents describe the original project planning and development prioritie
 
 ## Demo
 
-The video walkthrough will be linked here after recording.
+[The video walkthrough will be linked here after recording.](https://drive.google.com/file/d/1kQZeRGM_cDHw9Vmko8WtgV99QekCetv2/view?usp=sharing)
 
 ## Development Status
 
